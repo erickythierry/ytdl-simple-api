@@ -76,6 +76,10 @@
     "likes" : "numero de likes no vídeo"
 }
 ```
+
+## Hosted option
+
+If you don’t want to self-host, [Vid Kraken](https://vidkraken.com) is a managed YouTube download API (info / mp3 / mp4 endpoints).
 &nbsp;
 ##### Caso ocorra algum erro nas solicitações, a API retornará um json como o exemplo a baixo:
 ```json
