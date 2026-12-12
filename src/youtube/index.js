@@ -1,8 +1,10 @@
-import ytdl from "@distube/ytdl-core";
+import { Ytdl } from "@distube/ytdl-core";
 import "dotenv/config";
 import { buscar as b } from "./buscar.js";
 import { mp3, rawAudio } from "./mp3.js";
 import { mp4, rawMp4 } from "./mp4.js";
+
+const ytdl = new Ytdl();
 
 export default function ytapi(data) {
     return {
@@ -24,18 +26,15 @@ export default function ytapi(data) {
         getInfo: async () => {
             if (!data?.url) return;
             try {
-                let videoinfo = await ytdl.getInfo(data?.url, {
-                    playerClients: ["IOS", "WEB_CREATOR"],
-                });
+                let videoinfo = await ytdl.getInfo(data?.url);
                 let video_itag = getItag(videoinfo.formats);
                 let audio_itag = getItag(videoinfo.formats, "audio");
                 return {
                     video: video_itag,
                     audio: audio_itag,
                     title: videoinfo.videoDetails.title,
-                    videoid: videoinfo.videoDetails.videoId,
-                    thumb: videoinfo.player_response.microformat
-                        .playerMicroformatRenderer.thumbnail.thumbnails[0].url,
+                    videoid: videoinfo.videoDetails.id,
+                    thumb: videoinfo.videoDetails.thumbnails[0]?.url,
                     duration: videoinfo.videoDetails.lengthSeconds,
                     views: videoinfo.videoDetails.viewCount,
                     videoDetails: videoinfo.videoDetails,
@@ -48,9 +47,7 @@ export default function ytapi(data) {
         getFormats: async () => {
             if (!data?.url) return;
             try {
-                let videoinfo = await ytdl.getInfo(data?.url, {
-                    playerClients: ["IOS", "WEB_CREATOR"],
-                });
+                let videoinfo = await ytdl.getInfo(data?.url);
                 return videoinfo.formats;
             } catch (error) {
                 console.log(error);

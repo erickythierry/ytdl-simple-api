@@ -1,4 +1,4 @@
-import ytdl from "@distube/ytdl-core";
+import { Ytdl } from "@distube/ytdl-core";
 import { path as ffmpegPath } from "@ffmpeg-installer/ffmpeg";
 import ffmpeg from "fluent-ffmpeg";
 import fs from "fs";
@@ -8,23 +8,26 @@ import { getRandom } from "../core.js";
 
 ffmpeg.setFfmpegPath(ffmpegPath);
 
+const ytdl = new Ytdl();
+
+function parseItag(itag) {
+    return /^\d+$/.test(String(itag)) ? Number(itag) : itag;
+}
+
 export async function mp4(data) {
     if (!data?.url) return;
     try {
-        let videoinfo = await ytdl.getInfo(data?.url, {
-            playerClients: ["IOS", "WEB_CREATOR"],
-        });
+        let videoinfo = await ytdl.getInfo(data?.url);
         console.log(getItag(videoinfo.formats));
         let selected = getItag(videoinfo.formats)[0];
-        let itag = data?.itag || selected.itag;
-        let videoID = videoinfo?.videoDetails?.videoId;
+        let itag = parseItag(data?.itag || selected.itag);
+        let videoID = videoinfo?.videoDetails?.id;
         let nomearquivo = "video_" + (videoID || getRandom("")) + ".mp4";
         let arquivo = fs.createWriteStream("./publico/" + nomearquivo);
 
-        ytdl.downloadFromInfo(videoinfo, {
+        ytdl.download(videoinfo, {
             quality: itag,
-            format: "mp4",
-            playerClients: ["IOS", "WEB_CREATOR"],
+            filter: { container: "mp4" },
         }).pipe(arquivo);
 
         let resultado = await Promise.allSettled([
@@ -46,20 +49,17 @@ export async function rawMp4(data) {
 
     return await new Promise(async (res, rej) => {
         try {
-            let videoinfo = await ytdl.getInfo(data?.url, {
-                playerClients: ["IOS", "WEB_CREATOR"],
-            });
+            let videoinfo = await ytdl.getInfo(data?.url);
             console.log(getItag(videoinfo.formats));
             let selected = getItag(videoinfo.formats)[0];
-            let itag = data?.itag || selected.itag;
-            let videoID = videoinfo?.videoDetails?.videoId;
+            let itag = parseItag(data?.itag || selected.itag);
+            let videoID = videoinfo?.videoDetails?.id;
             let nomearquivo = "video_" + (videoID || getRandom("")) + ".mp4";
             let arquivo = fs.createWriteStream("./publico/" + nomearquivo);
 
-            ytdl.downloadFromInfo(videoinfo, {
+            ytdl.download(videoinfo, {
                 quality: itag,
-                format: "mp4",
-                playerClients: ["IOS", "WEB_CREATOR"],
+                filter: { container: "mp4" },
             }).pipe(arquivo);
 
             arquivo.on("finish", () => res(nomearquivo));
