@@ -5,7 +5,7 @@
   "main": "index.js",
   "type": "module",
   "dependencies": {
-    "@distube/ytdl-core": "^4.15.4",
+    "@distube/ytdl-core": "^5.2.3",
     "@ffmpeg-installer/ffmpeg": "*",
     "axios": "^1.17.0",
     "dotenv": "^16.4.5",

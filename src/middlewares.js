@@ -1,5 +1,5 @@
 import { readdir, unlink, stat } from 'fs/promises';
-import ytdl from '@distube/ytdl-core';
+import { parseVideoId } from '@distube/ytdl-core';
 
 const pasta = './publico/'
 
@@ -33,6 +33,6 @@ export async function delOldFiles(req, res, next) {
 
 export function validateUrlRouter(req, res, next) {
     let { url } = req.query
-    if (!ytdl.validateURL(url)) return res.json({ 'success': false, "error": 'sem url ou URL inválida' });
+    if (!parseVideoId(url)) return res.json({ 'success': false, "error": 'sem url ou URL inválida' });
     next()
 }
